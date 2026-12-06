@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik's Cube 3x3 - เกมรูบิค 3 มิติ</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/cube-logic.js"></script>
+  <script defer src="js/cube-renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>เกมรูบิค 3×3 (3D Rubik's Cube)</h1>
+          <p>ลากบนสีเพื่อหมุนแถว หรือลากบนพื้นหลังเพื่อหมุนมุมมอง</p>
+        </div>
+      </div>
+      <div id="status-badge" class="status-badge" data-state="idle">พร้อมเล่น</div>
+    </header>
+
+    <main class="main-layout">
+      <section class="stage-card" aria-label="กระดานรูบิค 3 มิติ">
+        <div class="canvas-wrap">
+          <canvas id="cube-canvas"></canvas>
+
+          <div id="victory-overlay" class="victory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+            <div class="victory-card">
+              <div id="new-record-badge" class="record-badge hidden">สถิติใหม่!</div>
+              <h2 id="victory-title">แก้รูบิคสำเร็จ!</h2>
+              <p>ยอดเยี่ยมมาก ลองสุ่มรอบใหม่เพื่อทำสถิติที่เร็วขึ้น</p>
+              <div class="victory-stats">
+                <div class="stat-box">
+                  <div class="stat-label">เวลา</div>
+                  <div id="victory-time" class="stat-value">00:00.0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">จำนวนครั้ง</div>
+                  <div id="victory-moves" class="stat-value">0 ครั้ง</div>
+                </div>
+              </div>
+              <div class="victory-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">เล่นอีกรอบ</button>
+                <button id="btn-close-victory" class="btn" type="button">ดูลูกบาศก์</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-hint">
+          <span>ลากบนสติกเกอร์ = หมุนแถว/ชั้น</span>
+          <span>ลากพื้นที่ว่าง = หมุนดูรอบด้าน</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel-card" aria-label="สถิติการเล่น">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">เวลา</div>
+              <div id="timer-display" class="stat-value">00:00.0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">จำนวนครั้ง</div>
+              <div id="moves-display" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">สถิติดีสุด</div>
+              <div id="best-display" class="stat-value">--:--.-</div>
+            </div>
+          </div>
+          <div class="scramble-box">
+            <strong>Scramble:</strong>
+            <span id="scramble-sequence">กด "สุ่มสลับ" เพื่อเริ่มจับเวลา</span>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-label="ปุ่มควบคุมหลัก">
+          <div class="actions-grid">
+            <button id="btn-scramble" class="btn btn-primary" type="button">สุ่มสลับ (Scramble)</button>
+            <button id="btn-undo" class="btn" type="button" disabled>ย้อนกลับ (Undo)</button>
+            <button id="btn-solve" class="btn btn-accent" type="button" disabled>เฉลยอัตโนมัติ</button>
+            <button id="btn-reset" class="btn" type="button">รีเซ็ต (Reset)</button>
+            <button id="btn-reset-view" class="btn btn-full" type="button">จัดมุมมองเริ่มต้น</button>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-label="ปุ่มหมุนแต่ละหน้า">
+          <h2 class="panel-title">
+            หมุนแต่ละหน้า
+            <span>' = ทวนเข็มนาฬิกา</span>
+          </h2>
+          <div class="face-grid">
+            <button class="move-btn" type="button" data-face="U" data-move="U">U</button>
+            <button class="move-btn" type="button" data-face="U" data-move="U'">U'</button>
+            <button class="move-btn" type="button" data-face="D" data-move="D">D</button>
+            <button class="move-btn" type="button" data-face="D" data-move="D'">D'</button>
+            <button class="move-btn" type="button" data-face="L" data-move="L">L</button>
+            <button class="move-btn" type="button" data-face="L" data-move="L'">L'</button>
+            <button class="move-btn" type="button" data-face="R" data-move="R">R</button>
+            <button class="move-btn" type="button" data-face="R" data-move="R'">R'</button>
+            <button class="move-btn" type="button" data-face="F" data-move="F">F</button>
+            <button class="move-btn" type="button" data-face="F" data-move="F'">F'</button>
+            <button class="move-btn" type="button" data-face="B" data-move="B">B</button>
+            <button class="move-btn" type="button" data-face="B" data-move="B'">B'</button>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-label="คีย์ลัด">
+          <h2 class="panel-title">คีย์ลัดคีย์บอร์ด</h2>
+          <div class="shortcuts-list">
+            <div><kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd> หมุนหน้า</div>
+            <div><kbd>Shift</kbd> + ตัวอักษร = ทวนเข็ม (')</div>
+            <div><kbd>Space</kbd> สุ่มสลับ (Scramble)</div>
+            <div><kbd>Z</kbd> ย้อนกลับ (Undo)</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
